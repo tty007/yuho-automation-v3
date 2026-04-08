@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}年収辞典 コンソール{% endblock %}</title>
+  <style>
+    :root {
+      --brand: #0F2A44;
+      --brand-light: #1a3d5e;
+      --accent: #F2A900;
+      --bg: #f5f7fa;
+      --surface: #ffffff;
+      --border: #e3e6eb;
+      --border-strong: #d1d5db;
+      --text: #1a202c;
+      --text-muted: #6b7280;
+      --text-faint: #9ca3af;
+      --success: #047857;
+      --success-bg: #d1fae5;
+      --warn: #b45309;
+      --warn-bg: #fef3c7;
+      --info: #1e40af;
+      --info-bg: #dbeafe;
+      --error: #991b1b;
+      --error-bg: #fee2e2;
+      --radius: 10px;
+      --shadow: 0 1px 3px rgba(15, 42, 68, 0.06), 0 1px 2px rgba(15, 42, 68, 0.04);
+      --shadow-lg: 0 4px 12px rgba(15, 42, 68, 0.08);
+    }
+
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Helvetica Neue", system-ui, sans-serif;
+      color: var(--text);
+      background: var(--bg);
+      font-size: 14px;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ===== Header ===== */
+    header {
+      background: var(--brand);
+      color: #fff;
+      padding: 0 28px;
+      display: flex;
+      align-items: center;
+      gap: 32px;
+      height: 60px;
+      box-shadow: var(--shadow);
+    }
+    header h1 {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+    header h1 a { color: #fff; text-decoration: none; }
+    header nav { display: flex; gap: 4px; height: 100%; align-items: center; }
+    header nav a {
+      color: rgba(255, 255, 255, 0.78);
+      text-decoration: none;
+      padding: 8px 14px;
+      border-radius: 6px;
+      font-size: 14px;
+      font-weight: 500;
+      transition: all 0.15s ease;
+    }
+    header nav a:hover {
+      color: #fff;
+      background: rgba(255, 255, 255, 0.08);
+    }
+    header nav a.active {
+      color: #fff;
+      background: rgba(255, 255, 255, 0.14);
+    }
+
+    /* ===== Layout ===== */
+    main {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 28px 28px 60px;
+    }
+
+    /* ===== Cards ===== */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 28px 32px;
+      margin-bottom: 24px;
+      box-shadow: var(--shadow);
+    }
+    .card h2 {
+      margin: 0 0 24px;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--brand);
+      letter-spacing: 0.01em;
+    }
+    .card h3 {
+      margin: 28px 0 14px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .card-divider {
+      border: none;
+      border-top: 1px solid var(--border);
+      margin: 28px 0;
+    }
+
+    /* ===== Stats grid ===== */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 18px;
+      margin-bottom: 28px;
+    }
+    @media (max-width: 900px) {
+      .stats-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    .stat {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      box-shadow: var(--shadow);
+    }
+    .stat .label {
+      font-size: 12px;
+      color: var(--text-muted);
+      font-weight: 500;
+      margin-bottom: 6px;
+    }
+    .stat .value {
+      font-size: 26px;
+      font-weight: 700;
+      color: var(--brand);
+      line-height: 1.2;
+    }
+    .stat .value.small { font-size: 18px; }
+
+    /* ===== Forms ===== */
+    .form-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    .form-row:last-child { margin-bottom: 0; }
+    .form-row label {
+      font-size: 13px;
+      color: var(--text);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      white-space: nowrap;
+    }
+    .form-row .desc {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    input[type=text], input[type=number], input[type=password],
+    input[type=email], input[type=url], select, textarea {
+      padding: 8px 10px;
+      border: 1px solid var(--border-strong);
+      border-radius: 6px;
+      font-size: 13px;
+      background: #fff;
+      color: var(--text);
+      font-family: inherit;
+      transition: border 0.15s ease, box-shadow 0.15s ease;
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--brand);
+      box-shadow: 0 0 0 3px rgba(15, 42, 68, 0.1);
+    }
+    input[type=number] { width: 80px; }
+    select { cursor: pointer; padding-right: 28px; }
+    textarea {
+      width: 100%;
+      min-height: 360px;
+      font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+      line-height: 1.5;
+    }
+
+    /* ===== Buttons ===== */
+    button, .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 8px 16px;
+      border-radius: 6px;
+      border: 1px solid var(--border-strong);
+      cursor: pointer;
+      background: #fff;
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 500;
+      font-family: inherit;
+      text-decoration: none;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+      line-height: 1.4;
+    }
+    button:hover, .btn:hover {
+      background: #f5f7fa;
+      border-color: var(--brand);
+    }
+    button.primary, .btn.primary {
+      background: var(--brand);
+      color: #fff;
+      border-color: var(--brand);
+    }
+    button.primary:hover, .btn.primary:hover {
+      background: var(--brand-light);
+      border-color: var(--brand-light);
+    }
+    button.danger, .btn.danger {
+      background: #b91c1c;
+      color: #fff;
+      border-color: #b91c1c;
+    }
+    button.danger:hover, .btn.danger:hover { background: #991b1b; border-color: #991b1b; }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    /* ===== Tables ===== */
+    .table-wrap { overflow-x: auto; margin: 0 -28px; padding: 0 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td {
+      padding: 10px 12px;
+      text-align: left;
+      font-size: 13px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+    th {
+      background: #fafbfc;
+      font-weight: 600;
+      color: var(--text-muted);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      border-bottom: 1px solid var(--border-strong);
+    }
+    tr:hover td { background: #fafbfc; }
+    a { color: var(--brand); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    code { font-family: ui-monospace, Menlo, monospace; font-size: 12px; color: var(--text-muted); }
+
+    /* ===== Badges ===== */
+    .badge {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 12px;
+      font-size: 11px;
+      font-weight: 600;
+      background: #eef0f3;
+      color: #4b5563;
+      letter-spacing: 0.02em;
+    }
+    .badge.discovered { background: #e0e7ff; color: #3730a3; }
+    .badge.downloaded { background: var(--warn-bg); color: var(--warn); }
+    .badge.extracted { background: var(--info-bg); color: var(--info); }
+    .badge.failed, .badge.rejected { background: var(--error-bg); color: var(--error); }
+    .badge.draft { background: var(--warn-bg); color: var(--warn); }
+    .badge.generated { background: var(--info-bg); color: var(--info); }
+    .badge.approved, .badge.queued { background: var(--success-bg); color: var(--success); }
+    .badge.published { background: #bbf7d0; color: var(--success); }
+
+    /* ===== Alerts ===== */
+    .alert {
+      padding: 12px 16px;
+      border-radius: 8px;
+      margin-bottom: 18px;
+      font-size: 13px;
+      border-left: 4px solid;
+    }
+    .alert.info { background: var(--info-bg); color: var(--info); border-color: var(--info); }
+    .alert.error { background: var(--error-bg); color: var(--error); border-color: var(--error); }
+
+    /* ===== Progress card ===== */
+    .progress-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+    .progress-header h2 { margin: 0; }
+    progress {
+      width: 100%;
+      height: 12px;
+      border-radius: 6px;
+      border: none;
+      overflow: hidden;
+      background: var(--border);
+    }
+    progress::-webkit-progress-bar { background: var(--border); border-radius: 6px; }
+    progress::-webkit-progress-value {
+      background: linear-gradient(90deg, var(--brand) 0%, var(--brand-light) 100%);
+      border-radius: 6px;
+      transition: width 0.3s ease;
+    }
+    .progress-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-top: 12px;
+      font-size: 13px;
+    }
+    .progress-meta .count {
+      font-weight: 700;
+      font-size: 16px;
+      color: var(--brand);
+    }
+    .progress-meta .label-text { color: var(--text-muted); }
+    .progress-meta .elapsed { font-size: 12px; color: var(--text-faint); }
+
+    /* ===== Pipeline action grid ===== */
+    .action-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 20px;
+    }
+    @media (max-width: 720px) {
+      .action-grid { grid-template-columns: 1fr; }
+    }
+    .action-block {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 22px 24px;
+      background: #fafbfc;
+      display: flex;
+      flex-direction: column;
+    }
+    .action-block .step {
+      font-size: 11px;
+      color: var(--text-muted);
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+    .action-block .name {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--brand);
+      margin-bottom: 8px;
+    }
+    .action-block .desc {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 18px;
+      min-height: 36px;
+      line-height: 1.55;
+    }
+    .action-block form {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: auto;
+    }
+
+    .runall-block {
+      border: 1px solid var(--brand);
+      background: linear-gradient(180deg, #f8fafc 0%, #f1f5f9 100%);
+      border-radius: 8px;
+      padding: 22px 26px;
+      margin-top: 4px;
+    }
+    .runall-block .head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .runall-block .title { font-size: 14px; font-weight: 700; color: var(--brand); }
+    .runall-block form { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+
+    .danger-zone {
+      border: 1px solid #fecaca;
+      background: #fef2f2;
+      border-radius: 8px;
+      padding: 20px 24px;
+      margin-top: 24px;
+    }
+    .danger-zone .title { font-size: 13px; font-weight: 700; color: var(--error); margin-bottom: 12px; }
+    .danger-zone form { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+
+    /* ===== Utility ===== */
+    .muted { color: var(--text-muted); font-size: 12px; }
+    .row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .preview {
+      border: 1px solid var(--border);
+      padding: 20px 24px;
+      border-radius: 8px;
+      background: #fff;
+      line-height: 1.7;
+    }
+    .preview h1 { font-size: 22px; }
+    .preview h2 { color: var(--brand); border-bottom: 2px solid var(--accent); padding-bottom: 6px; margin-top: 24px; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1><a href="/">年収辞典 コンソール</a></h1>
+    <nav>
+      <a href="/" class="{% if nav=='dashboard' %}active{% endif %}">ダッシュボード</a>
+      <a href="/documents" class="{% if nav=='documents' %}active{% endif %}">書類</a>
+      <a href="/articles" class="{% if nav=='articles' %}active{% endif %}">記事</a>
+      <a href="/runs" class="{% if nav=='runs' %}active{% endif %}">実行履歴</a>
+      <a href="/settings" class="{% if nav=='settings' %}active{% endif %}">設定</a>
+    </nav>
+  </header>
+  <main>
+    {% if request.query_params.get("msg") %}
+      <div class="alert {{ request.query_params.get('level','info') }}">{{ request.query_params.get("msg") }}</div>
+    {% endif %}
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>

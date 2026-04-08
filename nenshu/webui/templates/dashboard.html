@@ -1,0 +1,198 @@
+{% extends "_base.html" %}
+{% set nav = "dashboard" %}
+{% block content %}
+
+{% if not keys_set %}
+<div class="alert error">
+  OPENAI_API_KEY または EDINET_API_KEY が未設定です。
+  <a href="/settings">設定ページ</a> から登録してください。
+</div>
+{% endif %}
+
+<div class="stats-grid">
+  <div class="stat"><div class="label">企業</div><div class="value">{{ stats.companies }}</div></div>
+  <div class="stat"><div class="label">取得済み書類</div><div class="value">{{ stats.documents }}</div></div>
+  <div class="stat"><div class="label">解析済み</div><div class="value">{{ stats.extracted }}</div></div>
+  <div class="stat"><div class="label">記事数</div><div class="value">{{ stats.articles_total }}</div></div>
+  <div class="stat"><div class="label">下書き</div><div class="value">{{ stats.articles_generated }}</div></div>
+  <div class="stat"><div class="label">公開済み</div><div class="value">{{ stats.articles_published }}</div></div>
+  <div class="stat"><div class="label">公開モード</div><div class="value small">{{ publish_mode }}</div></div>
+  <div class="stat"><div class="label">累計コスト</div><div class="value small">${{ "%.4f"|format(stats.cost_total or 0) }}</div></div>
+</div>
+
+<div id="progress-card" class="card" style="display:none;">
+  <div class="progress-header">
+    <h2>⏳ 実行中: <span id="prog-action"></span></h2>
+    <button id="prog-stop-btn" class="danger" type="button" onclick="requestStop()">停止</button>
+  </div>
+  <progress id="prog-bar" value="0" max="100"></progress>
+  <div class="progress-meta">
+    <div>
+      <span class="count"><span id="prog-current">0</span> / <span id="prog-total">0</span></span>
+      &nbsp;<span class="label-text">(<span id="prog-percent">0</span>%)</span>
+    </div>
+    <div class="elapsed">経過: <span id="prog-elapsed">0</span> 秒</div>
+  </div>
+  <div class="muted" style="margin-top:8px;"><span id="prog-label"></span></div>
+</div>
+
+<div class="card">
+  <h2>パイプライン操作</h2>
+
+  <div class="action-grid">
+    <div class="action-block">
+      <div class="step">STEP 1</div>
+      <div class="name">EDINETから取得</div>
+      <div class="desc">EDINET API から有報の XBRL をダウンロードして DB に登録します。</div>
+      <form method="post" action="/actions/fetch">
+        <label>直近 <input type="number" name="days" value="2" min="1" max="60"> 日分</label>
+        <button class="primary" type="submit">取得開始</button>
+      </form>
+    </div>
+
+    <div class="action-block">
+      <div class="step">STEP 2</div>
+      <div class="name">XBRL解析</div>
+      <div class="desc">XBRL から年収・業績・沿革などのデータを抽出します（無料）。</div>
+      <form method="post" action="/actions/extract">
+        <label>limit <input type="number" name="limit" placeholder="all"></label>
+        <button class="primary" type="submit">解析開始</button>
+      </form>
+    </div>
+
+    <div class="action-block">
+      <div class="step">STEP 3</div>
+      <div class="name">記事生成</div>
+      <div class="desc">OpenAI で記事本文を生成します（約 $0.012/記事）。</div>
+      <form method="post" action="/actions/generate">
+        <label>limit <input type="number" name="limit" value="5"></label>
+        <button class="primary" type="submit">生成開始</button>
+      </form>
+    </div>
+
+    <div class="action-block">
+      <div class="step">STEP 4</div>
+      <div class="name">WordPress投稿</div>
+      <div class="desc">公開モードに従って WordPress に投稿します。</div>
+      <form method="post" action="/actions/publish">
+        <label>limit <input type="number" name="limit" placeholder="all"></label>
+        <button class="primary" type="submit">投稿開始</button>
+      </form>
+    </div>
+  </div>
+
+  <hr class="card-divider">
+
+  <div class="runall-block">
+    <div class="head">
+      <div class="title">⚡ 一気通貫 (run-all)</div>
+      <div class="muted">fetch → extract → generate → publish を順次実行</div>
+    </div>
+    <form method="post" action="/actions/run-all">
+      <label>days <input type="number" name="days" value="2"></label>
+      <label>limit <input type="number" name="limit" value="5"></label>
+      <button class="primary" type="submit">run-all を実行</button>
+    </form>
+  </div>
+
+  <div class="danger-zone">
+    <div class="title">⚠️ クリーンアップ</div>
+    <form method="post" action="/actions/purge-non-matching"
+          onsubmit="return confirm('現在のフィルタに合わない書類を全て削除します。よろしいですか？');">
+      <button class="danger" type="submit">フィルタ外の書類を削除</button>
+      <span class="muted">settings.target.form_codes / listed_only に合わない既存データを DB と raw ファイルから削除</span>
+    </form>
+  </div>
+</div>
+
+<div class="card">
+  <h2>直近の実行履歴</h2>
+  <div class="table-wrap">
+  <table>
+    <thead>
+      <tr><th>id</th><th>type</th><th>started</th><th>finished</th><th>ok</th><th>items</th><th>error</th></tr>
+    </thead>
+    <tbody>
+      {% for r in runs %}
+      <tr>
+        <td>{{ r.id }}</td>
+        <td><strong>{{ r.type }}</strong></td>
+        <td>{{ r.started_at.strftime("%m/%d %H:%M:%S") if r.started_at }}</td>
+        <td>{{ r.finished_at.strftime("%m/%d %H:%M:%S") if r.finished_at else "—" }}</td>
+        <td>{% if r.ok %}<span class="badge published">ok</span>{% else %}<span class="badge failed">fail</span>{% endif %}</td>
+        <td>{{ r.items }}</td>
+        <td style="color: var(--error); font-size: 12px;">{{ (r.error or "")[:80] }}</td>
+      </tr>
+      {% else %}
+      <tr><td colspan="7" class="muted" style="text-align:center; padding:24px;">まだ実行履歴がありません</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  <p style="margin-top:14px;"><a href="/runs">すべての履歴を見る →</a></p>
+</div>
+
+<script>
+let lastFinishedTs = null;
+
+async function requestStop() {
+  const btn = document.getElementById('prog-stop-btn');
+  btn.disabled = true;
+  btn.textContent = '停止要求中...';
+  try { await fetch('/actions/stop', { method: 'POST' }); }
+  catch (e) { console.error(e); }
+}
+
+async function pollState() {
+  try {
+    const r = await fetch('/api/state');
+    const s = await r.json();
+    const card = document.getElementById('progress-card');
+
+    const showCompletedFor = 4;
+    const recentlyFinished = s.finished_ts && (Date.now()/1000 - s.finished_ts < showCompletedFor);
+
+    if (s.running || recentlyFinished) {
+      card.style.display = '';
+      let action = s.action || '';
+      if (!s.running && s.finished_ts) {
+        if (s.stopped) action += ' 🛑 停止';
+        else if (s.error) action += ' ❌ 失敗';
+        else action += ' ✅ 完了';
+      }
+      document.getElementById('prog-action').textContent = action;
+      document.getElementById('prog-bar').value = s.percent;
+      document.getElementById('prog-current').textContent = s.current;
+      document.getElementById('prog-total').textContent = s.total;
+      document.getElementById('prog-percent').textContent = s.percent;
+      document.getElementById('prog-label').textContent = s.error || s.label || '';
+      document.getElementById('prog-elapsed').textContent = Math.floor(s.elapsed || 0);
+
+      const stopBtn = document.getElementById('prog-stop-btn');
+      if (s.running) {
+        stopBtn.style.display = '';
+        if (s.stop_requested) {
+          stopBtn.disabled = true;
+          stopBtn.textContent = '停止待機中...';
+        } else {
+          stopBtn.disabled = false;
+          stopBtn.textContent = '停止';
+        }
+      } else {
+        stopBtn.style.display = 'none';
+      }
+
+      if (!s.running && s.finished_ts && s.finished_ts !== lastFinishedTs) {
+        lastFinishedTs = s.finished_ts;
+        setTimeout(() => location.reload(), 1500);
+      }
+    } else {
+      card.style.display = 'none';
+    }
+  } catch (e) { console.error(e); }
+}
+setInterval(pollState, 800);
+pollState();
+</script>
+
+{% endblock %}

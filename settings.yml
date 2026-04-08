@@ -1,0 +1,51 @@
+publish_mode: wp_draft
+model: gpt-4o-mini
+paths:
+  data_dir: data
+  raw_dir: data/raw
+  images_dir: data/images
+  log_dir: data/logs
+  db_path: data/nenshu.db
+target:
+  doc_type_codes:
+  - '120'
+  # 030000 = 一般事業会社の有報のみ取得 (070000 投資信託など除外)
+  form_codes:
+  - '030000'
+  # true: 証券コード付き (上場企業) のみ。
+  # false にすると会員権発行ゴルフ場・大会社等の非上場有報も対象になる。
+  listed_only: true
+  include_all_listed: true
+  exclude_edinet_codes: []
+fetch:
+  default_days: 1
+  request_timeout_sec: 60
+  max_retries: 3
+generate:
+  max_input_tokens: 60000
+  max_output_tokens: 8000
+  sections:
+  - average_salary
+  - business
+  - suited_person
+  - performance
+  - future
+  - history
+  - basics
+images:
+  width: 1200
+  height: 630
+  brand_color: '#0F2A44'
+  accent_color: '#F2A900'
+  font_path: /System/Library/Fonts/ヒラギノ角ゴシック W6.ttc
+wordpress:
+  default_status: draft
+  default_category_slug: company-analysis
+  acf_field_map:
+    average_salary: avg_salary
+    employee_count: employees
+    average_age: avg_age
+    average_tenure: avg_tenure
+webui:
+  host: 127.0.0.1
+  port: 8787

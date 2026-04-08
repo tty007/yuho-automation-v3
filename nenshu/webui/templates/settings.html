@@ -1,0 +1,73 @@
+{% extends "_base.html" %}
+{% set nav = "settings" %}
+{% block content %}
+
+<form method="post" action="/settings/save">
+
+<div class="card">
+  <h2>パイプライン設定</h2>
+  <div class="form-row">
+    <label>公開モード:
+      <select name="publish_mode">
+        {% for m in ["wp_draft","local_review","auto"] %}
+        <option value="{{ m }}" {% if publish_mode==m %}selected{% endif %}>{{ m }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <span class="muted">wp_draft = WP下書き / local_review = ローカル承認 / auto = 即公開</span>
+  </div>
+  <div class="form-row">
+    <label>モデル:
+      <input type="text" name="model" value="{{ model }}" style="width:240px">
+    </label>
+    <span class="muted">例: gpt-4o-mini / gpt-4o</span>
+  </div>
+</div>
+
+<div class="card">
+  <h2>API キー (.env)</h2>
+  <p class="muted" style="margin-top:-10px;">既存値を残したい項目は空欄のままにしてください。</p>
+
+  <div class="form-row">
+    <label style="width: 180px;">OPENAI_API_KEY</label>
+    {% if openai_set %}<span class="badge approved">設定済み</span>{% else %}<span class="badge failed">未設定</span>{% endif %}
+  </div>
+  <div class="form-row">
+    <input type="password" name="openai_api_key" placeholder="sk-..." style="width:480px">
+  </div>
+
+  <div class="form-row" style="margin-top:18px;">
+    <label style="width: 180px;">EDINET_API_KEY</label>
+    {% if edinet_set %}<span class="badge approved">設定済み</span>{% else %}<span class="badge failed">未設定</span>{% endif %}
+  </div>
+  <div class="form-row">
+    <input type="password" name="edinet_api_key" placeholder="..." style="width:480px">
+  </div>
+</div>
+
+<div class="card">
+  <h2>WordPress</h2>
+  <div class="form-row">
+    <label style="width:120px;">WP_URL</label>
+    <input type="text" name="wp_url" value="{{ wp_url }}" placeholder="https://nenshu-jiten.com" style="width:480px">
+  </div>
+  <div class="form-row">
+    <label style="width:120px;">WP_USER</label>
+    <input type="text" name="wp_user" value="{{ wp_user }}" style="width:480px">
+  </div>
+  <div class="form-row">
+    <label style="width:120px;">WP_APP_PASSWORD</label>
+    {% if wp_pwd_set %}<span class="badge approved">設定済み</span>{% else %}<span class="badge failed">未設定</span>{% endif %}
+  </div>
+  <div class="form-row">
+    <input type="password" name="wp_app_password" placeholder="xxxx xxxx xxxx ..." style="width:480px">
+  </div>
+</div>
+
+<div class="card">
+  <button class="primary" type="submit" style="padding: 10px 24px; font-size: 14px;">設定を保存</button>
+</div>
+
+</form>
+
+{% endblock %}

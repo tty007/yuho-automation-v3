@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>com.nenshu.fetch</string>
+
+  <key>ProgramArguments</key>
+  <array>
+    <!-- uv で実行する場合の例。`which uv` のフルパスに置き換えてください -->
+    <string>/opt/homebrew/bin/uv</string>
+    <string>run</string>
+    <string>nenshu</string>
+    <string>run-all</string>
+    <string>--days</string>
+    <string>2</string>
+  </array>
+
+  <key>WorkingDirectory</key>
+  <string>/Users/tty/Products/Nenshu-jiten</string>
+
+  <key>StandardOutPath</key>
+  <string>/Users/tty/Products/Nenshu-jiten/data/logs/launchd.out.log</string>
+  <key>StandardErrorPath</key>
+  <string>/Users/tty/Products/Nenshu-jiten/data/logs/launchd.err.log</string>
+
+  <key>EnvironmentVariables</key>
+  <dict>
+    <key>PATH</key>
+    <string>/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin</string>
+  </dict>
+
+  <!-- 毎日 03:00 に実行 -->
+  <key>StartCalendarInterval</key>
+  <dict>
+    <key>Hour</key>
+    <integer>3</integer>
+    <key>Minute</key>
+    <integer>0</integer>
+  </dict>
+
+  <key>RunAtLoad</key>
+  <false/>
+</dict>
+</plist>

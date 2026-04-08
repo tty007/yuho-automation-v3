@@ -1,0 +1,43 @@
+# セクション定義 (本文・文字数・見出しは別途指示で詰める想定の暫定値)
+average_salary:
+  heading: 平均年収
+  target_chars: 600
+  guideline: |
+    平均年間給与・平均年齢・平均勤続年数・従業員数を必ず明示し、業界平均との比較は行わない。
+    年代別の推測はしない。
+
+business:
+  heading: 事業内容
+  target_chars: 800
+  guideline: |
+    事業の内容 textBlock を要約し、主要セグメントと収益構造を簡潔に示す。
+
+suited_person:
+  heading: この会社に向いている人
+  target_chars: 500
+  guideline: |
+    事業内容と業績推移から導ける範囲で、求められるスキル・志向のタイプを 3〜5 個の箇条書きで提示。
+
+performance:
+  heading: 業績
+  target_chars: 600
+  guideline: |
+    売上高・営業利益・経常利益・当期純利益を表形式で示し、増減の要因は management_analysis から引用。
+
+future:
+  heading: この会社のこれから
+  target_chars: 500
+  guideline: |
+    business_policy / business_risks textBlock から、今後の方針とリスクを中立に整理。
+
+history:
+  heading: 沿革・歴史
+  target_chars: 500
+  guideline: |
+    company_history textBlock を時系列で要約。創業年・上場年など重要マイルストーンを優先。
+
+basics:
+  heading: 会社の基本情報
+  target_chars: 300
+  guideline: |
+    社名・本社所在地・設立・代表者・上場区分・証券コード・決算期を箇条書きで明示。

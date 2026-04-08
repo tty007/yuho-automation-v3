@@ -1,0 +1,64 @@
+{% extends "_base.html" %}
+{% set nav = "articles" %}
+{% block title %}{{ a.title }} | レビュー{% endblock %}
+{% block content %}
+<p><a href="/articles">← 一覧に戻る</a></p>
+
+<div class="card">
+  <h2>{{ a.title }}</h2>
+  <p>
+    <span class="badge {{ a.status }}">{{ a.status }}</span>
+    &nbsp; doc_id: <code>{{ a.doc_id }}</code>
+    &nbsp; model: {{ a.model }}
+    &nbsp; tokens: in {{ a.tokens_in }} / out {{ a.tokens_out }}
+    &nbsp; cost: ${{ "%.4f"|format(a.cost_usd or 0) }}
+    {% if a.wp_post_id %}&nbsp; wp_post_id: {{ a.wp_post_id }}{% endif %}
+  </p>
+
+  {% if a.eyecatch_path %}
+  <p><img src="/eyecatch/{{ a.id }}" alt="eyecatch" style="max-width:480px;border:1px solid #eee;border-radius:6px;"/></p>
+  {% endif %}
+</div>
+
+<div class="card">
+  <h2>本文 (Markdown 編集可)</h2>
+  <form method="post" action="/articles/{{ a.id }}/edit">
+    <textarea name="body_md">{{ a.body_md }}</textarea>
+    <p><button class="primary" type="submit">保存</button></p>
+  </form>
+</div>
+
+<div class="card">
+  <h2>プレビュー</h2>
+  <div class="preview">{{ a.html|safe }}</div>
+</div>
+
+<div class="card">
+  <h2>アクション</h2>
+  <div class="form-row">
+    <form method="post" action="/articles/{{ a.id }}/approve" style="display:inline">
+      <button class="primary" type="submit">承認して WordPress に公開</button>
+    </form>
+    <form method="post" action="/articles/{{ a.id }}/regenerate" style="display:inline">
+      <button type="submit">再生成</button>
+    </form>
+    <form method="post" action="/articles/{{ a.id }}/reject" style="display:inline">
+      <button class="danger" type="submit">却下</button>
+    </form>
+  </div>
+</div>
+
+<div class="card">
+  <h2>抽出 facts ({{ a.facts|length }})</h2>
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th>key</th><th>value</th><th>unit</th><th>period</th></tr></thead>
+    <tbody>
+      {% for f in a.facts %}
+      <tr><td><code>{{ f.key }}</code></td><td>{{ f.value }}</td><td>{{ f.unit or "" }}</td><td>{{ f.period or "" }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  </div>
+</div>
+{% endblock %}

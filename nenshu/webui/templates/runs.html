@@ -1,0 +1,29 @@
+{% extends "_base.html" %}
+{% set nav = "runs" %}
+{% block content %}
+
+<div class="card">
+  <h2>実行履歴</h2>
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th>id</th><th>type</th><th>started</th><th>finished</th><th>ok</th><th>items</th><th>error</th></tr></thead>
+    <tbody>
+      {% for r in rows %}
+      <tr>
+        <td>{{ r.id }}</td>
+        <td><strong>{{ r.type }}</strong></td>
+        <td>{{ r.started_at.strftime("%Y-%m-%d %H:%M:%S") if r.started_at }}</td>
+        <td>{{ r.finished_at.strftime("%Y-%m-%d %H:%M:%S") if r.finished_at else "—" }}</td>
+        <td>{% if r.ok %}<span class="badge published">ok</span>{% else %}<span class="badge failed">fail</span>{% endif %}</td>
+        <td>{{ r.items }}</td>
+        <td style="color: var(--error); font-size: 12px;">{{ (r.error or "")[:200] }}</td>
+      </tr>
+      {% else %}
+      <tr><td colspan="7" class="muted" style="text-align:center; padding:24px;">実行履歴がありません</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  </div>
+</div>
+
+{% endblock %}
